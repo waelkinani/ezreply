@@ -1,0 +1,31 @@
+{
+  "name": "ezreply",
+  "version": "0.1.0",
+  "description": "Free, open-source comment-to-DM tool for Instagram and Facebook Pages, built on the official Meta APIs.",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "test-send": "node scripts/test-send.mjs"
+  },
+  "dependencies": {
+    "@upstash/redis": "^1.41.1",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

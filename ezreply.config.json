@@ -1,0 +1,17 @@
+{
+  "ignoreReplies": true,
+  "rules": [
+    {
+      "id": "get-the-link",
+      "keywords": ["EZ", "link", "guide", "رابط", "الرابط", "لينك"],
+      "message": "Thanks for commenting. Here is the link you asked for.",
+      "buttonTitle": "Open the link",
+      "url": "https://example.com/your-link",
+      "publicReplies": [
+        "Sent. Please check your messages.",
+        "Done. The link is in your inbox.",
+        "Check your DMs, it is there."
+      ]
+    }
+  ]
+}
