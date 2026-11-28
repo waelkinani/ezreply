@@ -24,6 +24,15 @@ describe("secret cleaning", () => {
   });
 });
 
+describe("unusable secret warning", () => {
+  it("warns by name when a value is set but has no usable characters", () => {
+    const env = loadEnv({ META_PAGE_ACCESS_TOKEN: "\u2022\u2022\u2022\u2022\u2022" });
+    expect(env.pageToken).toBeUndefined();
+    expect(env.warnings[0]).toContain("META_PAGE_ACCESS_TOKEN is set but holds no usable characters");
+    expect(loadEnv({}).warnings).toEqual([]);
+  });
+});
+
 describe("fetch failure diagnostics", () => {
   it("keeps only a safe name and system code, never the message", () => {
     const err = Object.assign(new TypeError("secret TOKEN123 leaked"), { cause: { code: "ECONNRESET", message: "x" } });

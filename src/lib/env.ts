@@ -38,7 +38,11 @@ export function loadEnv(src: Source = process.env): Env {
   const warnings: string[] = [];
   const secret = (name: string): string | undefined => {
     const r = cleanSecret(src[name]);
-    if (r.changed && r.value !== undefined) warnings.push(`${name} had stray characters that were ignored`);
+    if (r.value === undefined && src[name] !== undefined && src[name]!.length > 0) {
+      warnings.push(`${name} is set but holds no usable characters (paste the real value again)`);
+    } else if (r.changed && r.value !== undefined) {
+      warnings.push(`${name} had stray characters that were ignored`);
+    }
     return r.value;
   };
   const appSecret = secret("META_APP_SECRET");
