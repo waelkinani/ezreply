@@ -76,7 +76,7 @@ npm install
 npm test
 ```
 
-**What you should see:** `Test Files  6 passed` and `Tests  69 passed` (later versions may show a slightly higher number).
+**What you should see:** `Test Files  7 passed` and `Tests  72 passed` (later versions may show a slightly higher number).
 
 ### 4. Create a local settings file
 
@@ -394,6 +394,23 @@ So nobody can promise in advance what you will see. What to expect:
 - If you want to run EZReply for other businesses, Meta treats you as a Tech Provider and requires Advanced Access, App Review and Business Verification. That is a bigger project than a one-account setup.
 
 Sources: https://developers.facebook.com/docs/messenger-platform/instagram/features/private-replies and https://developers.facebook.com/documentation/instagram-platform/overview/
+
+## Your privacy, terms and data deletion pages
+
+Meta asks for a Privacy Policy URL (and often a Terms URL and a data deletion URL) before it lets an app go live. EZReply already includes simple pages for all three, written to match what the program really does:
+
+- `https://YOUR-APP.vercel.app/privacy`
+- `https://YOUR-APP.vercel.app/terms`
+- `https://YOUR-APP.vercel.app/data-deletion`
+
+**Change the contact before you use them.** The pages show the original author's contact by default. In Vercel, open your project, then **Settings**, then **Environment Variables**, and add:
+
+- `EZREPLY_CONTACT_EMAIL` with your own email address
+- `EZREPLY_OPERATOR_NAME` (optional) with your name or business name
+
+Then click **Redeploy**. The pages are built into the site, so they only change after a redeploy. In the Meta app, open **App settings**, then **Basic**, and paste the three links into the Privacy Policy URL, Terms of Service URL and User data deletion fields.
+
+The wording says comment IDs are kept for 8 days. If you change how the program stores data, update the pages in `src/app/privacy`, `src/app/terms` and `src/app/data-deletion` to match. These pages are plain information, not legal advice.
 
 ## How it works (short)
 
