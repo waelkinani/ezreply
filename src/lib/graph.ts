@@ -8,6 +8,10 @@ export class GraphError extends Error {
     public status: number,
     public code?: number,
     public subcode?: number,
+    /** For status 0 only: the kind of error (for example TypeError or TimeoutError). Never the message text. */
+    public errName?: string,
+    /** For status 0 only: a short system code such as ECONNRESET. Never the message text. */
+    public cause?: string,
   ) {
     // Deliberately no Meta message text in here, to keep logs free of user data.
     super(`Graph request failed (status ${status}, code ${code ?? "none"})`);
@@ -22,6 +26,17 @@ export class GraphError extends Error {
   }
 }
 
+/** Keeps only a short, safe label from a fetch failure. No message text, so nothing sensitive can leak. */
+export function describeFetchError(err: unknown): { errName?: string; cause?: string } {
+  const safe = (v: unknown, max: number) =>
+    typeof v === "string" && /^[A-Za-z0-9_.-]+$/.test(v) ? v.slice(0, max) : undefined;
+  const e = err as { name?: unknown; cause?: { code?: unknown; name?: unknown } } | null;
+  return {
+    errName: safe(e?.name, 40),
+    cause: safe(e?.cause?.code, 40) ?? safe(e?.cause?.name, 40),
+  };
+}
+
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
 export interface GraphConfig {
@@ -30,6 +45,10 @@ export interface GraphConfig {
   version: string;
   fetchImpl?: FetchLike;
 }
+
+// The whole webhook call must finish within 30 seconds, so the two calls share that budget.
+const PRIVATE_REPLY_TIMEOUT_MS = 20_000;
+const PUBLIC_REPLY_TIMEOUT_MS = 8_000;
 
 const MAX_TEXT = 640; // button template text limit
 const MAX_TITLE = 20;
@@ -56,7 +75,7 @@ export class GraphClient {
     this.f = cfg.fetchImpl ?? ((i, n) => fetch(i, n));
   }
 
-  private async post(path: string, body: unknown): Promise<void> {
+  private async post(path: string, body: unknown, timeoutMs: number): Promise<void> {
     const url = `https://graph.facebook.com/${this.cfg.version}/${path}`;
     let res: Response;
     try {
@@ -68,9 +87,11 @@ export class GraphClient {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(body),
+        signal: AbortSignal.timeout(timeoutMs),
       });
-    } catch {
-      throw new GraphError(0);
+    } catch (err) {
+      const d = describeFetchError(err);
+      throw new GraphError(0, undefined, undefined, d.errName, d.cause);
     }
     if (!res.ok) {
       let code: number | undefined;
@@ -91,11 +112,11 @@ export class GraphClient {
     const style = rule.linkStyle ?? "button";
     const path = `${this.cfg.pageId}/messages`;
     try {
-      await this.post(path, { recipient: { comment_id: commentId }, message: buildMessage(rule, style) });
+      await this.post(path, { recipient: { comment_id: commentId }, message: buildMessage(rule, style) }, PRIVATE_REPLY_TIMEOUT_MS);
     } catch (err) {
       // If the button card is rejected as invalid, nothing was delivered, so retry once as plain text.
       if (err instanceof GraphError && style === "button" && rule.url && err.code === 100 && !err.transient) {
-        await this.post(path, { recipient: { comment_id: commentId }, message: buildMessage(rule, "text") });
+        await this.post(path, { recipient: { comment_id: commentId }, message: buildMessage(rule, "text") }, PRIVATE_REPLY_TIMEOUT_MS);
         return;
       }
       throw err;
@@ -105,6 +126,6 @@ export class GraphClient {
   /** Public reply under the comment. Instagram uses /replies, Facebook uses /comments. */
   async publicReply(platform: Platform, commentId: string, message: string): Promise<void> {
     const edge = platform === "instagram" ? "replies" : "comments";
-    await this.post(`${commentId}/${edge}`, { message });
+    await this.post(`${commentId}/${edge}`, { message }, PUBLIC_REPLY_TIMEOUT_MS);
   }
 }

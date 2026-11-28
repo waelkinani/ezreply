@@ -76,7 +76,7 @@ npm install
 npm test
 ```
 
-**What you should see:** `Test Files  7 passed` and `Tests  72 passed` (later versions may show a slightly higher number).
+**What you should see:** `Test Files  8 passed` and `Tests  78 passed` (later versions may show a slightly higher number).
 
 ### 4. Create a local settings file
 
@@ -433,6 +433,7 @@ Remove the webhook subscriptions in the Meta dashboard, or delete the Vercel pro
 | `failed` with `code` 100 | A value is invalid, often a wrong `META_PAGE_ID`, or a comment older than 7 days | Check the Page ID. Try with a fresh comment. |
 | `failed` with `code` 3 | The app lacks the capability for this call | Likely needs Advanced Access. See the section above. |
 | `retry` or `deferred_rate_limit` | Meta is busy, or you hit the hourly cap | Nothing. Meta tries again later. |
+| `retry` or `failed` with `httpStatus` 0 and an `errName` such as `TypeError` or `TimeoutError` | The request to Meta never completed. A token with hidden characters, quotes or spaces can cause `TypeError`. The log line shows only short labels, never message text | Paste the Page token again with no spaces or quotes, then **Redeploy**. Open `/api/health`. If it lists a `warnings` entry for a setting, that value had stray characters. |
 | Message arrives but no button | Meta rejected the button card, so EZReply sent the link as plain text | Fine. Or set `"linkStyle": "text"` in the rule. |
 | Health page says Redis is missing | Upstash is not connected, or you did not redeploy | Steps 20 and 22. |
 | Watchpack errors on Windows | The folder is at `C:\` | Move the project to Documents and try again. |

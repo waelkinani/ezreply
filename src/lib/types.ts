@@ -55,6 +55,11 @@ export interface Result {
   outcome: Outcome;
   /** Meta error code, if any. */
   code?: number;
+  /** Diagnostics for failed sends. Numbers and short labels only, never message text. */
+  httpStatus?: number;
+  subcode?: number;
+  errName?: string;
+  cause?: string;
   publicReply?: "sent" | "failed" | "skipped";
 }
 

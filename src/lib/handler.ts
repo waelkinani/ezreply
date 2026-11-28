@@ -1,5 +1,5 @@
 import type { Env } from "./env";
-import { GraphError, type GraphClient } from "./graph";
+import { GraphError, describeFetchError, type GraphClient } from "./graph";
 import { log as defaultLog } from "./log";
 import { findRule, type CompiledRule } from "./rules";
 import type { Store } from "./store";
@@ -48,6 +48,10 @@ export async function processEvent(ev: CommentEvent, d: Deps): Promise<Result> {
         ruleId: res.ruleId,
         outcome: res.outcome,
         code: res.code,
+        httpStatus: res.httpStatus,
+        subcode: res.subcode,
+        errName: res.errName,
+        cause: res.cause,
         publicReply: res.publicReply,
       });
     }
@@ -80,15 +84,19 @@ export async function processEvent(ev: CommentEvent, d: Deps): Promise<Result> {
     await d.graph.privateReply(ev.commentId, rule);
   } catch (err) {
     const code = err instanceof GraphError ? err.code : undefined;
+    const diag =
+      err instanceof GraphError
+        ? { httpStatus: err.status, subcode: err.subcode, errName: err.errName, cause: err.cause }
+        : { errName: err instanceof Error ? describeFetchError(err).errName : undefined };
     if (err instanceof GraphError && err.transient) {
       const attempts = await d.store.bumpAttempts(key, CLAIM_TTL_SEC);
       if (attempts < MAX_ATTEMPTS) {
         await d.store.release(key);
-        return done({ outcome: "retry", ruleId: rule.id, code });
+        return done({ outcome: "retry", ruleId: rule.id, code, ...diag });
       }
     }
     // Permanent problem (for example an expired token) or too many attempts: do not retry forever.
-    return done({ outcome: "failed", ruleId: rule.id, code });
+    return done({ outcome: "failed", ruleId: rule.id, code, ...diag });
   }
 
   let publicReply: Result["publicReply"] = "skipped";

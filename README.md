@@ -106,7 +106,7 @@ npm install
 npm test
 ```
 
-**What you should see:** `Test Files  7 passed` and `Tests  72 passed` (later versions may show a slightly higher number).
+**What you should see:** `Test Files  8 passed` and `Tests  78 passed` (later versions may show a slightly higher number).
 
 ### 4. Create a local settings file
 

@@ -11,6 +11,8 @@ export interface Env {
   rulesJson?: string;
   hasRedis: boolean;
   isProduction: boolean;
+  /** Names of settings that had stray characters (spaces, quotes, hidden characters) which were ignored. */
+  warnings: string[];
 }
 
 type Source = Record<string, string | undefined>;
@@ -20,13 +22,35 @@ function clean(v: string | undefined): string | undefined {
   return t ? t : undefined;
 }
 
+/**
+ * Tokens and secrets must be plain visible characters. A pasted value can carry a trailing newline,
+ * quotes, a "Bearer " prefix or hidden characters, and any of those makes the HTTP request fail.
+ * Returns the cleaned value and whether anything had to be removed.
+ */
+export function cleanSecret(v: string | undefined): { value?: string; changed: boolean } {
+  if (v === undefined) return { changed: false };
+  let t = v.trim().replace(/^["'`]+|["'`]+$/g, "").replace(/^bearer\s+/i, "");
+  t = t.replace(/[^\x21-\x7E]/g, "");
+  return { value: t ? t : undefined, changed: t !== v };
+}
+
 export function loadEnv(src: Source = process.env): Env {
+  const warnings: string[] = [];
+  const secret = (name: string): string | undefined => {
+    const r = cleanSecret(src[name]);
+    if (r.changed && r.value !== undefined) warnings.push(`${name} had stray characters that were ignored`);
+    return r.value;
+  };
+  const appSecret = secret("META_APP_SECRET");
+  const igSecret = secret("INSTAGRAM_APP_SECRET");
+  const pageToken = secret("META_PAGE_ACCESS_TOKEN");
+  const pageId = clean(src.META_PAGE_ID)?.replace(/\s+/g, "");
   const limit = Number.parseInt(src.EZREPLY_HOURLY_LIMIT ?? "", 10);
   return {
-    appSecrets: [clean(src.META_APP_SECRET), clean(src.INSTAGRAM_APP_SECRET)].filter((s): s is string => !!s),
+    appSecrets: [appSecret, igSecret].filter((s): s is string => !!s),
     verifyToken: clean(src.META_VERIFY_TOKEN),
-    pageToken: clean(src.META_PAGE_ACCESS_TOKEN),
-    pageId: clean(src.META_PAGE_ID),
+    pageToken,
+    pageId,
     igAccountId: clean(src.IG_ACCOUNT_ID),
     igUsername: clean(src.IG_USERNAME)?.replace(/^@/, "").toLowerCase(),
     dryRun: ["1", "true", "yes"].includes((src.EZREPLY_DRY_RUN ?? "").trim().toLowerCase()),
@@ -36,6 +60,7 @@ export function loadEnv(src: Source = process.env): Env {
     rulesJson: clean(src.EZREPLY_RULES_JSON),
     hasRedis: !!((src.UPSTASH_REDIS_REST_URL || src.KV_REST_API_URL) && (src.UPSTASH_REDIS_REST_TOKEN || src.KV_REST_API_TOKEN)),
     isProduction: src.NODE_ENV === "production",
+    warnings,
   };
 }
 

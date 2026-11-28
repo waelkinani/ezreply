@@ -20,6 +20,7 @@ export async function GET() {
     dryRun: env.dryRun,
     rules,
     missing,
+    warnings: env.warnings,
     configError,
   });
 }
