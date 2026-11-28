@@ -1,135 +1,423 @@
 # EZReply setup guide
 
-Follow the parts in order. Each step is small. Set aside about 45 minutes.
+One action per step. Button names are in **bold**. After each step, check "What you should see". Copy and paste any command from the boxes.
 
-A note before you start: Meta changes the names and positions of its buttons often. If a menu is not exactly where this guide says, use the search box in the Meta dashboard or Instagram settings and look for the same words. The ideas stay the same.
+If a Meta or Instagram menu is not exactly where this guide says, use the search box and look for the same words. Meta changes its screens often.
+
+Never paste a token, a secret or a password into a chat, a post or a screenshot.
 
 Words you will see:
 
-- Page: your business page on Facebook.
-- Token: a long password that lets EZReply act for your Page. Keep it secret.
-- Webhook: how Meta tells your site "someone commented".
+- **Page**: your business page on Facebook
+- **Token**: a long secret that lets EZReply act for your Page. Keep it private.
+- **Webhook**: how Meta tells your site that someone commented
 
-Never paste a token, secret or password into a chat, a post or a screenshot.
+## Before you start (what you need)
 
-## Part 1. Get your Instagram ready
+- [ ] A computer (Windows or Mac) and about 45 minutes
+- [ ] An Instagram account you can switch to Business or Creator
+- [ ] A Facebook Page you manage (free to create if you do not have one)
+- [ ] A second Instagram account for testing (another account you own, or a friend who agrees)
+- [ ] A free GitHub account
+- [ ] For the laptop test: Node.js, from https://nodejs.org (the **LTS** download)
+- [ ] A free Vercel account, which you can make in the Go live section
 
-1. Open Instagram on your phone. Your account must be a Business or Creator account. If it is personal, go to Settings and look for "Account type and tools", then switch to a professional account.
-2. Link the account to a Facebook Page that you manage. In Instagram, edit your profile and look for "Page" under public business information, or in Facebook open your Page settings and look for "Linked accounts". If you do not have a Page, create a free one first.
-3. Allow access to messages. In Instagram settings, open "Messages and story replies", then "Message controls", and turn on "Allow access to messages" for connected tools. If you cannot find it, search the settings for "connected tools". If this is off, sending fails with Meta error 200.
+## Test on your laptop first (Windows and Mac)
 
-## Part 2. Create the Meta developer app
+This does not need Instagram, Facebook or Vercel. It proves the program runs on your computer.
 
-4. Open https://developers.facebook.com and log in with the Facebook account that manages your Page. If asked, register as a developer (free).
-5. Click "My Apps", then "Create App". Give it a name like "EZReply for My Shop" and your email.
-6. When asked for the use case or type, choose the option about managing messaging and content on Instagram, and choose the type Business if you are asked for a type. The screens differ between accounts. Choose what is closest.
-7. In the app dashboard, add these products (they may already be added by your use case): Messenger, Instagram, Webhooks.
-8. Get your App Secret: open App settings, then Basic, and next to "App Secret" click Show. Keep this window open. This is the value for `META_APP_SECRET`.
-9. Add a second account for testing. Open App roles, then Roles, and add a person as Tester (Instagram Tester for Instagram). Use a second Instagram account that you own or a friend who agrees. That person must accept the invite (in the Instagram app, under Apps and websites, then Tester invites, or in Facebook notifications). Your own main account already has a role on the app, but comments from your own account are ignored on purpose, so you need this second account to test.
+**Tip for Windows:** do not keep the folder at `C:\`. Put it in Documents. If it sits at the root of `C:\`, you may see Watchpack errors.
 
-## Part 3. Get your Page access token and Page ID
+### 1. Install Node.js (one time)
 
-You need a long-lived Page access token. One that does not expire quickly means EZReply keeps working without you.
+1. Open https://nodejs.org
+2. Click the **LTS** button and install it. Accept the defaults.
+3. Close any old terminal windows, then open a new one.
 
-10. Open the Graph API Explorer: https://developers.facebook.com/tools/explorer/
-11. At the top right choose your app. Under "User or Page", choose "User Token". Add these permissions, then click "Generate Access Token" and approve the screens, choosing your Page and your Instagram account:
-    - pages_show_list
-    - pages_read_engagement
-    - pages_manage_metadata
-    - pages_manage_engagement
-    - pages_messaging
-    - instagram_basic
-    - instagram_manage_comments
-12. Make the token long-lived. Copy the token, open https://developers.facebook.com/tools/debug/accesstoken/ , paste it, click "Debug", then click "Extend Access Token" at the bottom. Copy the new long token.
-13. Go back to the Graph API Explorer and paste the long token into the "Access Token" box. In the request line type `me/accounts` and click Submit. In the answer find your Page. You will see `id` (your Page ID) and `access_token` (your Page access token).
-14. Write down two things in a safe place such as a password manager:
-    - The Page `id` is your `META_PAGE_ID`.
-    - The Page `access_token` is your `META_PAGE_ACCESS_TOKEN`.
-15. Check it: paste the Page token into the Access Token Debugger again. It should say "Expires: Never" (a Page token made from a long-lived user token does not expire, unless you change your Facebook password or remove the app). If it shows a date, repeat step 12.
+**What you should see:** this command prints a version number, such as `v22.x.x`:
 
-Another option for businesses with a Meta Business portfolio is a System User token made in Business Settings. It is steadier for long term use. The steps are longer, so this guide uses the Explorer method.
+```
+node -v
+```
 
-## Part 4. Put EZReply on the internet (Vercel)
+On Windows, use **PowerShell**. On a Mac, use **Terminal**.
 
-16. Make a free Vercel account at https://vercel.com if you do not have one (choose the Hobby plan, which is free for personal projects).
-17. Click the "Deploy with Vercel" button in the [README](../README.md). Vercel copies EZReply into your GitHub account and asks for four settings:
-    - META_APP_SECRET: the App Secret from step 8
-    - META_VERIFY_TOKEN: invent a long random text, for example 30 random letters and numbers. Write it down. You will paste the same text into Meta in Part 5.
-    - META_PAGE_ACCESS_TOKEN: from step 14
-    - META_PAGE_ID: from step 14
-18. Click Deploy and wait for it to finish. Vercel gives you an address like `https://ezreply-yourname.vercel.app`. This is your site.
-19. Add the database. In your Vercel project, open the Storage tab (or go to the Vercel Marketplace), choose Upstash, then "Upstash for Redis", create a free database, and connect it to your project. Vercel adds the database settings for you.
-20. Add a test switch. In your project, open Settings, then Environment Variables, and add `EZREPLY_DRY_RUN` with the value `1`. While this is `1`, EZReply only writes what it would do and sends nothing.
-21. Redeploy so the new settings take effect. Open Deployments, click the three dots on the latest one, and choose Redeploy.
-22. Open `https://YOUR-SITE.vercel.app/api/health` in your browser. You want to see `"ok":true` and an empty `missing` list. If a setting name is listed, add it in Vercel, redeploy, and check again.
-23. Optional but useful: the first rule in the file `ezreply.config.json` has the keywords EZ, link and guide and a placeholder link. Change it to your own link and words (see [RULES.md](RULES.md)).
+### 2. Get the EZReply folder
 
-## Part 5. Tell Meta where to send comment notices
+Windows PowerShell:
 
-24. In your Meta app dashboard open Webhooks (under Products).
-25. Choose the object "Page". Click "Subscribe to this object" (or "Edit subscription"). Fill in:
-    - Callback URL: `https://YOUR-SITE.vercel.app/api/webhook`
-    - Verify token: the same long text as `META_VERIFY_TOKEN`
-    Click "Verify and save". If it says it could not verify, see Troubleshooting below.
-26. Next to the field `feed` click Subscribe.
-27. Choose the object "Instagram" and do the same: same callback URL and same verify token. Subscribe to the field `comments`.
-28. Connect your Page to the app, so Meta really sends events for it. In the Graph API Explorer, switch the token to your Page token (the one from step 14), choose POST, and use `YOUR_PAGE_ID/subscribed_apps` with the field `subscribed_fields` set to `feed`, then click Submit. You should see `"success": true`. Or from a terminal, using a header so the token is not in the address:
+```
+cd $HOME\Documents
+git clone https://github.com/waelkinani/ezreply.git
+cd ezreply
+```
 
-```bash
+Mac:
+
+```
+cd ~/Documents
+git clone https://github.com/waelkinani/ezreply.git
+cd ezreply
+```
+
+**What you should see:** your prompt ends in `ezreply`.
+
+If `git` is not found, install Git from https://git-scm.com , then close and reopen the terminal. Or on GitHub, click the green **Code** button, then **Download ZIP**, unzip it into Documents, and `cd` into that folder.
+
+### 3. Install and run the tests
+
+```
+npm install
+```
+
+**What you should see:** it finishes with no red error.
+
+```
+npm test
+```
+
+**What you should see:** `Test Files  6 passed` and `Tests  69 passed` (later versions may show a slightly higher number).
+
+### 4. Create a local settings file
+
+Windows PowerShell:
+
+```
+copy .env.example .env.local
+notepad .env.local
+```
+
+Mac:
+
+```
+cp .env.example .env.local
+open -e .env.local
+```
+
+In the file, set these three lines. The first two can be made-up values. They do not have to be your real Meta values yet:
+
+```
+META_APP_SECRET=my_test_secret
+META_VERIFY_TOKEN=my_test_verify_token
+EZREPLY_DRY_RUN=1
+```
+
+Save and close the file.
+
+**What you should see:** a file named `.env.local` in the `ezreply` folder.
+
+### 5. Start the program
+
+Keep this window open:
+
+```
+npm run dev
+```
+
+**What you should see:** a line that says it is running, often `Local: http://localhost:3000`.
+
+### 6. Send a fake comment (second window)
+
+Open a second terminal and go to the same folder.
+
+Windows PowerShell:
+
+```
+cd $HOME\Documents\ezreply
+```
+
+Mac:
+
+```
+cd ~/Documents/ezreply
+```
+
+Check the handshake:
+
+```
+npm run test-send -- --url http://localhost:3000/api/webhook --verify
+```
+
+**What you should see:** `Handshake: HTTP 200, challenge echoed correctly`
+
+Then send a fake EZReply comment twice:
+
+```
+npm run test-send -- --url http://localhost:3000/api/webhook --text "EZReply" --repeat 2
+```
+
+To try the other rule, use `--text "EZStack"` instead. A bare `--text "EZ"` should not send anything.
+
+**What you should see:** two lines, both `HTTP 200`. In the first window (`npm run dev`), the log shows `dry_run` for the first send and `duplicate` for the second. That means the keyword matched, and the same comment is not answered twice.
+
+Stop the program in the first window with Ctrl+C.
+
+If this worked, the tool is healthy. Next, put it online and connect Instagram and Facebook.
+
+## Go live
+
+### A. Get Instagram ready
+
+1. Open Instagram on your phone. Tap your profile, then the menu, then **Settings and activity**.
+
+2. If the account is personal, open **Account type and tools** (search for it if needed) and switch to a **Business** or **Creator** account.
+
+   **What you should see:** your profile now says professional, Business or Creator.
+
+3. Link a Facebook Page you manage. In Instagram, edit your profile and look for **Page**. Or in Facebook, open the Page and look for **Linked accounts**. If you do not have a Page, create a free one first at https://www.facebook.com/pages/create
+
+   **What you should see:** the Instagram profile shows the linked Page, and the Page shows the Instagram account.
+
+4. Turn on message access. In Instagram **Settings**, open **Messages and story replies**, then **Message controls**, and turn on **Allow access to messages** for connected tools. If you cannot find it, search settings for "connected tools".
+
+   **What you should see:** the setting is on. If this is off, sending later fails with Meta error 200.
+
+### B. Create the Meta app
+
+5. On a computer, open https://developers.facebook.com and log in with the Facebook account that manages your Page. If asked, click **Register** (this is free).
+
+6. Click **My Apps**, then **Create App**. Type a name like `EZReply for My Shop` and your email, then continue.
+
+7. When asked for a use case or type, choose the option about managing messaging and content on Instagram. If you are asked for a type, choose **Business**. Screens differ. Pick the closest option.
+
+   **What you should see:** you land on the app dashboard.
+
+8. In the left menu, add these products if they are not already there: **Messenger**, **Instagram**, **Webhooks**. Click **Set up** or **Add** on each.
+
+9. Open **App settings**, then **Basic**. Next to **App Secret**, click **Show**, then copy it. Store it in a password manager. This is `META_APP_SECRET`.
+
+10. Add a second account for testing. Open **App roles**, then **Roles**, and add a person as **Tester** (use **Instagram Tester** for Instagram). Use a second Instagram account you own, or a friend who agrees. They must accept the invite (in Instagram: **Apps and websites**, then **Tester invites**, or a Facebook notification).
+
+    **Why:** EZReply ignores comments from your own account on purpose, so you need this second account to test.
+
+### C. Get your Page token and Page ID
+
+11. Open https://developers.facebook.com/tools/explorer/
+
+12. At the top right, choose your app. Under **User or Page**, choose **User Token**.
+
+13. Add these permissions, then click **Generate Access Token**. Approve the screens, and choose your Page and your Instagram account:
+
+```
+pages_show_list
+pages_read_engagement
+pages_manage_metadata
+pages_manage_engagement
+pages_messaging
+instagram_basic
+instagram_manage_comments
+```
+
+    **What you should see:** a long token appears in the **Access Token** box.
+
+14. Copy that token. Open https://developers.facebook.com/tools/debug/accesstoken/ , paste it, click **Debug**, then click **Extend Access Token** at the bottom. Copy the new long token.
+
+15. Go back to the Graph API Explorer. Paste the long token into the **Access Token** box. In the request line, type this, then click **Submit**:
+
+```
+me/accounts
+```
+
+    **What you should see:** a list of Pages. Find yours. Copy `id` (this is `META_PAGE_ID`) and `access_token` (this is `META_PAGE_ACCESS_TOKEN`). Store both in a password manager.
+
+16. Paste the Page token into the Access Token Debugger again and click **Debug**.
+
+    **What you should see:** **Expires: Never**. If you see a date, repeat step 14.
+
+### D. Put EZReply on the internet
+
+17. Create a free Vercel account at https://vercel.com if you do not have one. Choose the **Hobby** plan.
+
+18. Click **Deploy with Vercel** in the [README](../README.md), or open this link:
+
+```
+https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fwaelkinani%2Fezreply&env=META_APP_SECRET,META_VERIFY_TOKEN,META_PAGE_ACCESS_TOKEN,META_PAGE_ID&envDescription=Values%20from%20your%20Meta%20developer%20app.%20See%20docs%2FSETUP.md&project-name=ezreply
+```
+
+19. Fill in the four settings, then click **Deploy** and wait until it finishes:
+
+    - `META_APP_SECRET`: from step 9
+    - `META_VERIFY_TOKEN`: invent a long random text (about 30 letters and numbers). Write it down. You will paste the same text into Meta later.
+    - `META_PAGE_ACCESS_TOKEN`: from step 15
+    - `META_PAGE_ID`: from step 15
+
+    **What you should see:** a site address like `https://ezreply-yourname.vercel.app`.
+
+20. In your Vercel project, open the **Storage** tab (or the Vercel Marketplace). Choose **Upstash**, then **Upstash for Redis**. Create a free database and connect it to this project.
+
+    **What you should see:** Redis listed under **Storage**, and new environment variables added for you.
+
+21. Open **Settings**, then **Environment Variables**. Click **Add New**. Name:
+
+```
+EZREPLY_DRY_RUN
+```
+
+    Value:
+
+```
+1
+```
+
+    Save it. While this is `1`, EZReply only writes what it would do, and sends nothing.
+
+22. Open **Deployments**. On the latest one, click the three dots, then **Redeploy**. Confirm.
+
+23. In your browser, open this address (replace with your site):
+
+```
+https://YOUR-SITE.vercel.app/api/health
+```
+
+    **What you should see:** `"ok":true` and an empty `missing` list. If a setting name is listed, add it in **Environment Variables**, then **Redeploy** and check again.
+
+### E. Tell Meta where to send comments
+
+24. In the Meta app dashboard, open **Webhooks**.
+
+25. Choose the object **Page**. Click **Subscribe to this object** (or **Edit subscription**). Fill in:
+
+    - **Callback URL:**
+
+```
+https://YOUR-SITE.vercel.app/api/webhook
+```
+
+    - **Verify token:** the same text as `META_VERIFY_TOKEN`
+
+    Click **Verify and save**.
+
+    **What you should see:** the subscription is saved, with no error. If Meta says it could not verify, see Troubleshooting at the end of this file.
+
+26. Next to the field `feed`, click **Subscribe**.
+
+27. Choose the object **Instagram**. Use the same **Callback URL** and the same **Verify token**. Click **Verify and save**. Next to the field `comments`, click **Subscribe**.
+
+28. Connect your Page so Meta actually sends events. Open the Graph API Explorer, put your Page token in the **Access Token** box, choose **POST**, and in the path type (use your Page ID):
+
+```
+YOUR_PAGE_ID/subscribed_apps
+```
+
+    Add a field named `subscribed_fields` with the value `feed`. Click **Submit**.
+
+    Or in a terminal (the token goes in a header, not in the address):
+
+```
 curl -X POST "https://graph.facebook.com/v25.0/YOUR_PAGE_ID/subscribed_apps" \
   -H "Authorization: Bearer YOUR_PAGE_ACCESS_TOKEN" \
   -d "subscribed_fields=feed"
 ```
 
-Meta's page about Instagram webhooks says the Page connected to the Instagram account must have Page subscriptions enabled. This step does that. Source: https://developers.facebook.com/docs/graph-api/webhooks/getting-started/webhooks-for-instagram/
+    **What you should see:** `"success": true`.
 
-## Part 6. Test it
+### F. Test with a real comment, then turn it on
 
-29. Use your second account (the tester from step 9). Open a recent post or reel on your connected Instagram account and comment `EZ`. The post must be on the account you connected, and the account must be public.
-30. Open Vercel, your project, Logs. Within a few seconds you should see a line like:
-    `{"app":"ezreply","event":"comment","platform":"instagram","commentId":"...","ruleId":"get-the-link","outcome":"dry_run"}`
-    That means the notice arrived, the keyword matched, and EZReply would have sent a message.
-31. Do the same on a Facebook Page post (comment `EZ` from the second account on a post of your Page). Look for `"platform":"facebook"` in the logs.
-32. Now turn on real sending. In Vercel change `EZREPLY_DRY_RUN` to `0` (or delete it), then Redeploy.
-33. Comment `EZ` again with the second account on a new comment. Check the second account's messages (the Message Requests folder if it does not follow you). You should see your message with the button. Logs will show `"outcome":"sent"`.
-34. Comment `EZ` once more on the same post. A new comment gets a new message. The same comment is never answered twice.
+29. From your second account (the tester), comment `EZReply` or `EZStack` on a recent public post or reel on your connected Instagram account.
 
-If you need to test without waiting for Meta, run this on your own computer after cloning the project: `npm run test-send -- --url https://YOUR-SITE.vercel.app/api/webhook --text "EZ"`. It sends a fake but correctly signed comment. It needs `META_APP_SECRET` in a local `.env.local` file, and the site must be in dry run mode.
+30. In Vercel, open your project, then **Logs**.
 
-## The honest part: who can use it before Meta approves your app
+    **What you should see** within a few seconds:
 
-A new Meta app starts in a limited mode called Standard Access. Meta's pages say:
+```
+"outcome":"dry_run"
+```
 
-- If your app only serves an Instagram account you own or manage, Standard Access is enough and App Review is not required.
-- At the same time, Meta's private reply page lists Advanced Access as a requirement, and says Standard Access apps can only reach people who have a role on the app, and that some features may not work until Advanced Access is granted.
-- Meta's webhook page says apps without Advanced Access may not receive comment notifications.
+    and `"ruleId":"ezreply"` or `"ruleId":"ezstack"`, matching the word they commented. That means the comment arrived, and EZReply would have sent the matching link.
+
+31. Do the same on a Facebook Page post. In the logs you should see `"platform":"facebook"`.
+
+32. Turn on real sending. In Vercel **Environment Variables**, change `EZREPLY_DRY_RUN` to `0` (or delete it). Then click **Redeploy**.
+
+33. Comment `EZReply` or `EZStack` again from the second account (a new comment).
+
+    **What you should see:** a message in that account's inbox, or in **Message Requests** if it does not follow you, with the matching button (**Get EZReply** or **Get EZStack**). In **Logs**: `"outcome":"sent"`.
+
+34. Comment once more (a new comment). A new comment gets a new message. The same comment is never answered twice. A bare `EZ` does not trigger either rule.
+
+You can also test without waiting for a real comment. After cloning the project, with `EZREPLY_DRY_RUN=1` still on the site, run:
+
+```
+npm run test-send -- --url https://YOUR-SITE.vercel.app/api/webhook --text "EZReply"
+```
+
+This needs `META_APP_SECRET` in your local `.env.local` file.
+
+## Change the link or the words
+
+The two ready-made rules live in `ezreply.config.json`. Open that file to change a link, a message or a keyword, or to add a new rule. The first rule that matches wins, in the order of the file.
+
+```
+{
+  "ignoreReplies": true,
+  "rules": [
+    {
+      "id": "ezstack",
+      "keywords": ["EZStack"],
+      "message": "Here is the EZStack link you asked for. Free and open source.",
+      "buttonTitle": "Get EZStack",
+      "url": "https://github.com/waelkinani/ezstack",
+      "publicReplies": ["Sent. Please check your messages.", "Done. The link is in your inbox."]
+    },
+    {
+      "id": "ezreply",
+      "keywords": ["EZReply"],
+      "message": "Here is the EZReply link you asked for. Free and open source, with simple steps.",
+      "buttonTitle": "Get EZReply",
+      "url": "https://github.com/waelkinani/ezreply",
+      "publicReplies": ["Sent. Please check your messages.", "Done. The link is in your inbox."]
+    }
+  ]
+}
+```
+
+To send people to your own site instead, change only the `"url"` line of that rule, for example:
+
+```
+"url": "https://yoursite.com/your-page"
+```
+
+To add a third rule, copy one of the blocks inside `"rules"` and change `"id"`, `"keywords"`, `"message"`, `"buttonTitle"` and `"url"`. After you save the file and push it to GitHub, Vercel updates your site by itself. More options are in [RULES.md](RULES.md).
+
+## Who can get the message before Meta approves your app
+
+A new Meta app starts in a limited mode called Standard Access. Meta's pages say slightly different things:
+
+- If your app only serves an Instagram account you own or manage, Standard Access may be enough, and App Review may not be required.
+- The private reply page also lists Advanced Access as a requirement, and says Standard Access apps can only reach people who have a role on the app.
+- The webhooks page says apps without Advanced Access may not receive comment notifications.
 
 So nobody can promise in advance what you will see. What to expect:
 
-- In Part 6 your second account has a role on the app, so the test should work in limited mode.
-- If normal followers comment and nothing arrives, you need App Review for Advanced Access. In the app dashboard, open App Review and request the permissions you use (`instagram_manage_comments`, `pages_messaging`, and Human Agent if asked), and complete the Business Verification, a privacy policy page, and a short screen recording of how the app works. Allow days or weeks. Official page: https://developers.facebook.com/docs/instagram-platform/app-review/
-- If you want to run EZReply for other businesses (clients), Meta treats you as a Tech Provider and requires Advanced Access, App Review and Business Verification. That is a bigger project than a one-account setup.
+- In the test above, your second account has a role on the app, so the test should work in limited mode.
+- If normal followers comment and nothing arrives, you need App Review for Advanced Access. In the app dashboard, open **App Review** and request the permissions you use (`instagram_manage_comments`, `pages_messaging`, and **Human Agent** if asked). You will also need Business Verification, a privacy policy page, and a short screen recording. Allow days or weeks. Official page: https://developers.facebook.com/docs/instagram-platform/app-review/
+- If you want to run EZReply for other businesses, Meta treats you as a Tech Provider and requires Advanced Access, App Review and Business Verification. That is a bigger project than a one-account setup.
 
 Sources: https://developers.facebook.com/docs/messenger-platform/instagram/features/private-replies and https://developers.facebook.com/documentation/instagram-platform/overview/
+
+## How it works (short)
+
+When someone comments, Meta sends a signed notice to your site. EZReply checks the signature, matches a keyword such as **EZStack** or **EZReply**, and sends one official private reply with the matching link. It remembers the comment ID so the same comment is never answered twice. It does not store names, usernames or comment text. A fuller technical note is in [HOW-IT-WORKS.md](HOW-IT-WORKS.md).
+
+## Switching off
+
+Remove the webhook subscriptions in the Meta dashboard, or delete the Vercel project. To stop only the messages, set `EZREPLY_DRY_RUN` to `1` and click **Redeploy**.
 
 ## Troubleshooting
 
 | What you see | Likely reason | What to do |
 | --- | --- | --- |
-| Meta says "could not verify the callback URL" | Wrong verify token, site not deployed, or Vercel protection is on | Make sure `META_VERIFY_TOKEN` equals what you typed in Meta, redeploy, then open the callback URL in a browser (you should see Forbidden, not an error page). In Vercel, Settings, Deployment Protection, make sure your production site is public. |
-| Nothing in the logs when someone comments | No webhook subscription, Page not subscribed, account is private, or the commenter has no role on the app in limited mode | Redo steps 26 to 28. Test with the second account. Check the account is public. |
-| Log says `bad_signature` | `META_APP_SECRET` is wrong. For Instagram products Meta may use a separate Instagram app secret | Copy the secret again. If it still fails, add the Instagram app secret as `INSTAGRAM_APP_SECRET` (EZReply accepts either). |
+| Meta says it could not verify the callback URL | Wrong verify token, site not deployed, or Vercel protection is on | Make sure `META_VERIFY_TOKEN` equals what you typed in Meta, then **Redeploy**. Open the callback URL in a browser (you should see Forbidden, not an error page). In Vercel, **Settings**, **Deployment Protection**, make sure your production site is public. |
+| Nothing in the logs when someone comments | No webhook subscription, Page not connected, account is private, or the commenter has no role on the app in limited mode | Redo steps 26 to 28. Test with the second account. Check the account is public. |
+| Log says `bad_signature` | `META_APP_SECRET` is wrong. For Instagram, Meta may use a separate Instagram app secret | Copy the secret again. If it still fails, add the Instagram app secret as `INSTAGRAM_APP_SECRET`. |
 | Log shows `dry_run` and no message | Dry run is on | Step 32. |
-| Log shows `failed` with `code` 190 | Token expired or wrong | Redo Part 3. |
-| `failed` with `code` 200 or 10 | Missing permission, or "Allow access to messages" is off | Redo step 3 and step 11. |
-| `failed` with `code` 100 | A value is invalid, often a wrong `META_PAGE_ID` or a comment older than 7 days | Check the Page ID. Try with a fresh comment. |
-| `failed` with `code` 3 | The app lacks the capability for this call | Likely needs Advanced Access (see the honest part above). |
-| `retry` or `deferred_rate_limit` | Meta is busy or you hit the hourly cap | Nothing. Meta tries again later. |
-| Message arrives but no button | Meta rejected the button card and EZReply sent the link as plain text | Fine. Or set `"linkStyle": "text"` in the rule. |
-| Health page says Redis missing | Upstash not connected, or not redeployed | Step 19 and 21. |
+| Log shows `failed` with `code` 190 | Token expired or wrong | Redo steps 11 to 16. |
+| `failed` with `code` 200 or 10 | Missing permission, or **Allow access to messages** is off | Redo steps 4 and 13. |
+| `failed` with `code` 100 | A value is invalid, often a wrong `META_PAGE_ID`, or a comment older than 7 days | Check the Page ID. Try with a fresh comment. |
+| `failed` with `code` 3 | The app lacks the capability for this call | Likely needs Advanced Access. See the section above. |
+| `retry` or `deferred_rate_limit` | Meta is busy, or you hit the hourly cap | Nothing. Meta tries again later. |
+| Message arrives but no button | Meta rejected the button card, so EZReply sent the link as plain text | Fine. Or set `"linkStyle": "text"` in the rule. |
+| Health page says Redis is missing | Upstash is not connected, or you did not redeploy | Steps 20 and 22. |
+| Watchpack errors on Windows | The folder is at `C:\` | Move the project to Documents and try again. |
 
 Meta error codes: https://developers.facebook.com/docs/graph-api/guides/error-handling/
-
-## Switching off
-
-Remove the webhook subscriptions in the Meta dashboard, or delete the Vercel project. To stop only the messages, set `EZREPLY_DRY_RUN` to `1` and redeploy.

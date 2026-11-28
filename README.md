@@ -1,127 +1,248 @@
 # EZReply
 
-Someone comments a keyword on your Instagram post or Facebook Page post. EZReply sends them a private message with your link. Automatically, day and night.
+Someone comments a keyword on your Instagram post or Facebook Page post. EZReply sends them a private message with a button to the matching link. Automatically, day and night.
 
-Example: your video says "Comment EZ to get the link". A viewer writes "EZ". A few seconds later they get a message from you with a button that opens your link.
+Two keywords come ready to use:
 
-EZReply is free and open source (MIT license). It uses the official Meta tools only. It never asks for anyone's password and never uses tricks that can get an account banned.
+- Comment **EZStack** (or **ezstack**) to get [EZStack](https://github.com/waelkinani/ezstack), with a **Get EZStack** button.
+- Comment **EZReply** (or **ezreply**) to get [EZReply](https://github.com/waelkinani/ezreply), with a **Get EZReply** button.
 
-Made by EZTeck.
+Example: your video says "Comment EZReply to get the link". A viewer writes EZReply. A few seconds later they get a message from you with a **Get EZReply** button.
 
-## Who it is for
+It is free and open source (MIT license), made by EZTeck. It uses official Meta tools only. It never asks for anyone's password, and it never uses tricks that can get an account banned.
 
-- Creators, coaches, shops, realtors, clinics, barbers, anyone who says "comment a word to get something".
-- You do not need to code. You do need about 45 minutes and patience with Meta's screens.
+Arabic guide: [docs/README-ar.md](docs/README-ar.md)
 
-## What does it cost
+The full setup, with every button and what you should see, is in [docs/SETUP.md](docs/SETUP.md).
 
-EZReply itself is free. It runs on free plans of two services:
+## What it costs
 
-- Vercel Hobby (hosts the small program)
-- Upstash Redis through the Vercel Marketplace (remembers which comments were already answered)
+EZReply itself is free. It runs on two free plans:
+
+- Vercel Hobby, which hosts the small program
+- Upstash Redis, added from the Vercel Marketplace, which remembers which comments were already answered
 
 Meta does not charge for these tools. Free plans have their own limits and can change, so check the Vercel and Upstash pricing pages. Small accounts normally stay inside the free limits.
-
-## What it does and what it does not do
-
-It does:
-
-- Works on Instagram (Business or Creator account) and on Facebook Pages.
-- Understands English and Arabic. It ignores capital letters, Arabic accents and small spelling differences, so "EZ", "ez" and "Ez!" all work, and so do "رابط", "الرابط" and "رَابِط".
-- Matches whole words only, so "easy" does not trigger "EZ".
-- Sends one private message with a button that opens your link.
-- Can also write a short public reply under the comment, like "Sent, check your messages".
-- Never answers the same comment twice, even if Meta sends the same notice twice.
-- Ignores your own comments.
-- Keeps no names, no usernames and no comment text in its logs. Only IDs and results.
-
-It does not:
-
-- Work on TikTok. See the TikTok section below.
-- Chat back and forth. It sends one message. A real conversation is for you or a chat tool.
-- Reply to Instagram Live comments.
 
 ## Limits in plain words
 
 These come from Meta, not from EZReply.
 
-1. One message per comment. Meta allows exactly one private message for each comment.
-2. Within 7 days. The message must go out within 7 days of the comment. EZReply sends it in seconds.
-3. You cannot message again until they answer. If the person replies to your message, you then have 24 hours to talk to them. EZReply does not continue the chat.
-4. Up to 750 per hour per account. EZReply stops at 700 to stay safe, and tries again later.
-5. Own accounts only, unless Meta approves your app. A new Meta app starts in a limited mode. In that mode it can be used on accounts you own or manage, and it may only react to people who have a role on your app (you, your team, testers). Whether regular followers are covered before Meta's App Review is not guaranteed. Meta's pages say slightly different things about this, so test it on your own account first (setup guide, Part 6). If the messages do not arrive for normal people, you need Meta App Review. That is a Meta process with a screen recording and a privacy policy page, and it can take days or weeks.
-6. The person who commented sees your message in their Message Requests if they do not follow you.
-7. Public accounts only for comment alerts. Meta does not send comment alerts for private Instagram accounts.
+1. One private message per comment, sent within 7 days (EZReply sends it in seconds).
+2. After that first message, you cannot write again until the person replies. Then you have 24 hours to talk. EZReply does not continue the chat.
+3. Up to 750 messages per hour per account. EZReply stops at 700 and tries again later.
+4. Own accounts only, unless Meta approves your app. A new app starts in a limited mode. It may only work for people who have a role on your app (you, your team, testers). Test with a second account first. If regular followers get nothing, you need Meta App Review. That can take days or weeks. Details are at the end of [docs/SETUP.md](docs/SETUP.md).
+5. If the person does not follow you, the message lands in their Message Requests.
+6. Meta does not send comment notices for private Instagram accounts, so keep the account public.
+7. TikTok is not supported. See the TikTok section below.
 
-A kind reminder: only message people who asked for it by commenting. In some places the law (for example California and Germany) says automatic messages must say they are automatic. A good habit is to end your message with "This is an automatic message."
+A good habit: only message people who asked by commenting. In some places the law says automatic messages must say they are automatic.
 
-## Set it up in 10 steps
+Matching is by whole words, and capital letters do not matter. **EZStack** and **ezstack** only open the EZStack rule. **EZReply** and **ezreply** only open the EZReply rule. A bare **EZ** does not trigger either rule (and **easy** does not either). If you want a bare **EZ** to send EZStack, add `EZ` to that rule's keywords. You do not need an Arabic spelling such as ايزي. Ask people to comment **EZStack** or **EZReply**.
 
-The full guide with every screen is in [docs/SETUP.md](docs/SETUP.md). The short version:
+## Before you start (what you need)
 
-1. Make your Instagram a Business or Creator account and link it to a Facebook Page.
-2. Create a free Meta developer app (type Business).
-3. Add the Messenger, Instagram and Webhooks products to the app.
-4. Create a long-lived Page access token and note your Page ID.
-5. Click the Deploy to Vercel button. Fill in the settings.
-6. In Vercel, add Upstash Redis from the Marketplace, then redeploy.
-7. Check that your site says everything is set at `/api/health`.
-8. In Meta, paste your webhook address and your verify token. Subscribe to `comments` (Instagram) and `feed` (Facebook).
-9. Test with a second account in dry run mode. You should see "dry_run" in the Vercel logs.
-10. Turn dry run off, redeploy, comment again. The message arrives.
+- [ ] A computer (Windows or Mac) and about 45 minutes
+- [ ] An Instagram account you can switch to Business or Creator
+- [ ] A Facebook Page you manage (free to create if you do not have one)
+- [ ] A second Instagram account for testing (another account you own, or a friend who agrees)
+- [ ] A free GitHub account
+- [ ] For the laptop test: Node.js, from https://nodejs.org (the **LTS** download)
+- [ ] A free Vercel account, which you can make when you go live
 
-Deploy button (works once this project is published on GitHub at the address in the link):
+Never paste a token, a secret or a password into a chat, a post or a screenshot.
+
+## Test on your laptop first (Windows and Mac)
+
+This does not need Instagram, Facebook or Vercel. It proves the program runs on your computer.
+
+**Tip for Windows:** do not keep the folder at `C:\`. Put it in Documents. If it sits at the root of `C:\`, you may see Watchpack errors.
+
+### 1. Install Node.js (one time)
+
+1. Open https://nodejs.org
+2. Click the **LTS** button and install it. Accept the defaults.
+3. Close any old terminal windows, then open a new one.
+
+**What you should see:** this command prints a version number, such as `v22.x.x`:
+
+```
+node -v
+```
+
+On Windows, use **PowerShell**. On a Mac, use **Terminal**.
+
+### 2. Get the EZReply folder
+
+Windows PowerShell:
+
+```
+cd $HOME\Documents
+git clone https://github.com/waelkinani/ezreply.git
+cd ezreply
+```
+
+Mac:
+
+```
+cd ~/Documents
+git clone https://github.com/waelkinani/ezreply.git
+cd ezreply
+```
+
+**What you should see:** your prompt ends in `ezreply`.
+
+If `git` is not found, install Git from https://git-scm.com , then close and reopen the terminal. Or on GitHub, click the green **Code** button, then **Download ZIP**, unzip it into Documents, and `cd` into that folder.
+
+### 3. Install and run the tests
+
+```
+npm install
+```
+
+**What you should see:** it finishes with no red error.
+
+```
+npm test
+```
+
+**What you should see:** `Test Files  6 passed` and `Tests  69 passed` (later versions may show a slightly higher number).
+
+### 4. Create a local settings file
+
+Windows PowerShell:
+
+```
+copy .env.example .env.local
+notepad .env.local
+```
+
+Mac:
+
+```
+cp .env.example .env.local
+open -e .env.local
+```
+
+In the file, set these three lines. The first two can be made-up values. They do not have to be your real Meta values yet:
+
+```
+META_APP_SECRET=my_test_secret
+META_VERIFY_TOKEN=my_test_verify_token
+EZREPLY_DRY_RUN=1
+```
+
+Save and close the file.
+
+**What you should see:** a file named `.env.local` in the `ezreply` folder.
+
+### 5. Start the program
+
+Keep this window open:
+
+```
+npm run dev
+```
+
+**What you should see:** a line that says it is running, often `Local: http://localhost:3000`.
+
+### 6. Send a fake comment (second window)
+
+Open a second terminal and go to the same folder.
+
+Windows PowerShell:
+
+```
+cd $HOME\Documents\ezreply
+```
+
+Mac:
+
+```
+cd ~/Documents/ezreply
+```
+
+Check the handshake:
+
+```
+npm run test-send -- --url http://localhost:3000/api/webhook --verify
+```
+
+**What you should see:** `Handshake: HTTP 200, challenge echoed correctly`
+
+Then send a fake EZReply comment twice:
+
+```
+npm run test-send -- --url http://localhost:3000/api/webhook --text "EZReply" --repeat 2
+```
+
+To try the other rule, use `--text "EZStack"` instead. A bare `--text "EZ"` should not send anything.
+
+**What you should see:** two lines, both `HTTP 200`. In the first window (`npm run dev`), the log shows `dry_run` for the first send and `duplicate` for the second. That means the keyword matched, and the same comment is not answered twice.
+
+Stop the program in the first window with Ctrl+C.
+
+If this worked, the tool is healthy. Next, put it online and connect Instagram and Facebook.
+
+## Go live
+
+Do these in order. For exact button names, copy-paste boxes and what you should see after each click, follow [docs/SETUP.md](docs/SETUP.md).
+
+1. Make your Instagram a Business or Creator account, and link it to a Facebook Page you manage. Turn on **Allow access to messages**.
+2. Create a free Meta developer app (type **Business**). Add **Messenger**, **Instagram** and **Webhooks**.
+3. Copy your **App Secret**. Invite a second account as **Tester** (you need it because EZReply ignores your own comments).
+4. In the Graph API Explorer, create a long-lived **Page** access token and write down your Page ID.
+5. Click **Deploy with Vercel** below. Fill in the four settings it asks for.
+6. In Vercel, add **Upstash for Redis**, set `EZREPLY_DRY_RUN` to `1`, then click **Redeploy**. Open `/api/health` and confirm it says `"ok":true`.
+7. In Meta **Webhooks**, paste your callback URL and verify token. Subscribe to **comments** (Instagram) and **feed** (Facebook). Connect your Page with `subscribed_apps`.
+8. Comment **EZReply** or **EZStack** from the tester account. In Vercel **Logs** you should see `dry_run`.
+9. Set `EZREPLY_DRY_RUN` to `0`, click **Redeploy**, and comment again. The tester should get a message with the matching button (**Get EZReply** or **Get EZStack**), and the log should show `sent`.
 
 [Deploy with Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fwaelkinani%2Fezreply&env=META_APP_SECRET,META_VERIFY_TOKEN,META_PAGE_ACCESS_TOKEN,META_PAGE_ID&envDescription=Values%20from%20your%20Meta%20developer%20app.%20See%20docs%2FSETUP.md&project-name=ezreply)
 
-Arabic guide: [docs/README-ar.md](docs/README-ar.md)
+## Change the link or the words
 
-## Change your keywords and messages
+The two ready-made rules live in `ezreply.config.json`. Open that file to change a link, a message or a keyword, or to add a new rule. The first rule that matches wins, in the order of the file.
 
-Open `ezreply.config.json`. Each rule has a list of words, a message and a link:
-
-```json
+```
 {
   "ignoreReplies": true,
   "rules": [
     {
-      "id": "get-the-link",
-      "keywords": ["EZ", "link", "رابط", "الرابط"],
-      "message": "Thanks for commenting. Here is your link. This is an automatic message.",
-      "buttonTitle": "Open the link",
-      "url": "https://example.com/your-link",
-      "publicReplies": ["Sent, check your messages.", "Done, it is in your inbox."]
+      "id": "ezstack",
+      "keywords": ["EZStack"],
+      "message": "Here is the EZStack link you asked for. Free and open source.",
+      "buttonTitle": "Get EZStack",
+      "url": "https://github.com/waelkinani/ezstack",
+      "publicReplies": ["Sent. Please check your messages.", "Done. The link is in your inbox."]
+    },
+    {
+      "id": "ezreply",
+      "keywords": ["EZReply"],
+      "message": "Here is the EZReply link you asked for. Free and open source, with simple steps.",
+      "buttonTitle": "Get EZReply",
+      "url": "https://github.com/waelkinani/ezreply",
+      "publicReplies": ["Sent. Please check your messages.", "Done. The link is in your inbox."]
     }
   ]
 }
 ```
 
-More options (one rule per post, Instagram only or Facebook only, plain link instead of a button) are in [docs/RULES.md](docs/RULES.md). After you save the file on GitHub, Vercel updates your site by itself.
+To send people to your own site instead, change only the `"url"` line of that rule, for example:
+
+```
+"url": "https://yoursite.com/your-page"
+```
+
+To add a third rule, copy one of the blocks inside `"rules"` and change `"id"`, `"keywords"`, `"message"`, `"buttonTitle"` and `"url"`. After you save the file and push it to GitHub, Vercel updates your site by itself. More options are in [docs/RULES.md](docs/RULES.md).
 
 ## Privacy
 
-- Logs hold only comment IDs, post IDs, rule names and results. No names, usernames or comment text.
-- Redis holds only comment IDs and counters, and they expire.
-- Your secrets live only in Vercel environment variables. They are never in the code or in web addresses.
-- Every message from Meta is checked with its signature (X-Hub-Signature-256). Fake requests are rejected.
+Logs hold only comment IDs, post IDs, rule names and results. No names, usernames or comment text. Redis holds only comment IDs and counters, and they expire. Your secrets live only in Vercel environment variables, never in the code or in web addresses.
 
 ## TikTok
 
-Not supported, and honestly it cannot be done the same way. TikTok has an official feature called Comment-to-Message, but:
-
-- TikTok decides which comments count (so called "high-intent" comments). You cannot choose your own keyword.
-- It is only open to accounts registered in the US, Vietnam, Indonesia and Thailand.
-- The account must be a Verified Business Account (or have advanced access with recent messaging ads), and TikTok reviews the developer's data security before it allows direct messages.
-- It allows one message per comment, within 48 hours.
-
-Tools that promise keyword DMs on TikTok without these rules use unofficial methods, which can get your account banned. EZReply does not do that. Sources: [Enable Comment-to-Message](https://business-api.tiktok.com/portal/docs/enable-or-disable-comment-to-message-for-a-business-account/v1.3) and [Send a message](https://business-api.tiktok.com/portal/docs/send-a-message-to-a-conversation/v1.3). If TikTok opens this up, support can be added.
-
-## For developers
-
-- Run the tests: `npm install` then `npm test`
-- Build: `npm run build`
-- Try it locally without Meta: [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md)
-- Send a fake signed comment: `npm run test-send -- --url http://localhost:3000/api/webhook --text "EZ"`
+Not supported, and it cannot be done the same way. TikTok has an official Comment-to-Message feature, but TikTok decides which comments count (you cannot choose your own keyword), it is only for accounts in some countries, and the developer must pass a review. Tools that promise keyword DMs on TikTok without those rules use unofficial methods, which can get an account banned. EZReply does not do that.
 
 ## License
 

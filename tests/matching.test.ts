@@ -110,3 +110,49 @@ describe("validateConfig", () => {
     expect(() => validateConfig(shipped)).not.toThrow();
   });
 });
+
+describe("shipped EZStack and EZReply rules", () => {
+  async function shipped() {
+    const raw = (await import("../ezreply.config.json")).default;
+    const config = validateConfig(raw);
+    return { config, rules: compileRules(config) };
+  }
+
+  it("has two rules with the official repo links and button titles", async () => {
+    const { config } = await shipped();
+    expect(config.rules.map((r) => r.id)).toEqual(["ezstack", "ezreply"]);
+    const stack = config.rules[0];
+    const reply = config.rules[1];
+    expect(stack.url).toBe("https://github.com/waelkinani/ezstack");
+    expect(stack.buttonTitle).toBe("Get EZStack");
+    expect(reply.url).toBe("https://github.com/waelkinani/ezreply");
+    expect(reply.buttonTitle).toBe("Get EZReply");
+  });
+
+  it("matches EZStack and ezstack only to the ezstack rule", async () => {
+    const { rules } = await shipped();
+    for (const text of ["EZStack", "ezstack", "EzStack", "Please send EZStack!", "I want ezstack please"]) {
+      expect(findRule(rules, "instagram", "M1", text)?.id).toBe("ezstack");
+    }
+  });
+
+  it("matches EZReply and ezreply only to the ezreply rule", async () => {
+    const { rules } = await shipped();
+    for (const text of ["EZReply", "ezreply", "EzReply", "Please send EZReply!", "I want ezreply please"]) {
+      expect(findRule(rules, "facebook", "M1", text)?.id).toBe("ezreply");
+    }
+  });
+
+  it("does not let one keyword trigger the other rule", async () => {
+    const { rules } = await shipped();
+    expect(findRule(rules, "instagram", "M1", "EZStack")?.id).not.toBe("ezreply");
+    expect(findRule(rules, "instagram", "M1", "EZReply")?.id).not.toBe("ezstack");
+  });
+
+  it("does not match a bare EZ, or EZ inside a longer word", async () => {
+    const { rules } = await shipped();
+    for (const text of ["EZ", "ez", "Ez", "EZ!", "easy", "breezy", "Send EZ please"]) {
+      expect(findRule(rules, "instagram", "M1", text)).toBeNull();
+    }
+  });
+});

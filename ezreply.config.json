@@ -2,15 +2,25 @@
   "ignoreReplies": true,
   "rules": [
     {
-      "id": "get-the-link",
-      "keywords": ["EZ", "link", "guide", "رابط", "الرابط", "لينك"],
-      "message": "Thanks for commenting. Here is the link you asked for.",
-      "buttonTitle": "Open the link",
-      "url": "https://example.com/your-link",
+      "id": "ezstack",
+      "keywords": ["EZStack"],
+      "message": "Here is the EZStack link you asked for. Free and open source.",
+      "buttonTitle": "Get EZStack",
+      "url": "https://github.com/waelkinani/ezstack",
       "publicReplies": [
         "Sent. Please check your messages.",
-        "Done. The link is in your inbox.",
-        "Check your DMs, it is there."
+        "Done. The link is in your inbox."
+      ]
+    },
+    {
+      "id": "ezreply",
+      "keywords": ["EZReply"],
+      "message": "Here is the EZReply link you asked for. Free and open source, with simple steps.",
+      "buttonTitle": "Get EZReply",
+      "url": "https://github.com/waelkinani/ezreply",
+      "publicReplies": [
+        "Sent. Please check your messages.",
+        "Done. The link is in your inbox."
       ]
     }
   ]

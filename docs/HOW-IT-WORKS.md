@@ -49,7 +49,7 @@ npm install
 cp .env.example .env.local     # fill in fake values and set EZREPLY_DRY_RUN=1
 npm run dev
 npm run test-send -- --url http://localhost:3000/api/webhook --verify
-npm run test-send -- --url http://localhost:3000/api/webhook --text "EZ" --repeat 2
+npm run test-send -- --url http://localhost:3000/api/webhook --text "EZReply" --repeat 2
 ```
 
 The second command prints `Handshake: HTTP 200`. The third logs `dry_run` and then `duplicate`.

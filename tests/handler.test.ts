@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { GraphError } from "../src/lib/graph";
 import { handlePayload, pickPublicReply } from "../src/lib/handler";
 import { MemoryStore } from "../src/lib/store";
+import { compileRules, validateConfig } from "../src/lib/rules";
 import { fbPayload, igPayload, makeTestDeps } from "./helpers";
 
 describe("handlePayload", () => {
@@ -165,5 +166,26 @@ describe("pickPublicReply", () => {
     expect(pickPublicReply(list, "X1")).toBe(pickPublicReply(list, "X1"));
     const seen = new Set(Array.from({ length: 50 }, (_, i) => pickPublicReply(list, `comment_${i}`)));
     expect(seen.size).toBe(3);
+  });
+});
+
+describe("shipped rules through the handler", () => {
+  async function deps() {
+    const raw = (await import("../ezreply.config.json")).default;
+    const { deps } = makeTestDeps();
+    const config = validateConfig(raw);
+    deps.config = config;
+    deps.rules = compileRules(config);
+    return deps;
+  }
+
+  it("sends EZStack and EZReply to their own rules, and ignores a bare EZ", async () => {
+    const d = await deps();
+    const stack = await handlePayload(igPayload({ id: "S1", text: "Please send EZStack" }), d);
+    const reply = await handlePayload(igPayload({ id: "R1", text: "ezreply" }), d);
+    const bare = await handlePayload(igPayload({ id: "E1", text: "EZ" }), d);
+    expect(stack.results[0]).toMatchObject({ outcome: "sent", ruleId: "ezstack" });
+    expect(reply.results[0]).toMatchObject({ outcome: "sent", ruleId: "ezreply" });
+    expect(bare.results[0].outcome).toBe("no_match");
   });
 });

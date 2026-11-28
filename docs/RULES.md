@@ -20,34 +20,40 @@ Top level: `"ignoreReplies": true` (default) means only top-level comments are a
 
 ## Matching rules in plain words
 
-- "EZ" matches "ez", "EZ!", "Send EZ please". It does not match "easy" or "breezy".
+- "EZStack" matches "ezstack", "EZStack!", "Please send EZStack". It does not match "EZ" or "EZReply". The same idea applies to "EZReply".
 - A phrase such as "get the guide" matches only when the words appear together in that order.
 - Arabic: "رابط" also matches "الرابط", "رَابِط", "رابـــط". Different forms of alef (ا أ إ آ), ya (ي ى), and ta marbuta (ة ه) are treated as the same. Iraqi letters (گ پ چ ڤ) are treated as their close Arabic letters.
 - Prefixes such as "و" or "ب" are not removed. If people write "والرابط", add it as another keyword.
 - Plural forms are different words. Add "links" if you want it.
 
-## Example with two rules
+## Example: the two ready-made rules
+
+These are the rules that ship in `ezreply.config.json`. Use them as a template when you add or change a rule. The first rule that matches wins, in the order of the file.
 
 ```json
 {
   "ignoreReplies": true,
   "rules": [
     {
-      "id": "guide",
-      "keywords": ["GUIDE", "دليل"],
-      "message": "Here is the free guide. This is an automatic message.",
-      "buttonTitle": "Get the guide",
-      "url": "https://example.com/guide",
-      "publicReplies": ["Sent, check your messages."]
+      "id": "ezstack",
+      "keywords": ["EZStack"],
+      "message": "Here is the EZStack link you asked for. Free and open source.",
+      "buttonTitle": "Get EZStack",
+      "url": "https://github.com/waelkinani/ezstack",
+      "publicReplies": ["Sent. Please check your messages.", "Done. The link is in your inbox."]
     },
     {
-      "id": "book",
-      "keywords": ["BOOK", "حجز"],
-      "platforms": ["instagram"],
-      "message": "Book your visit here. This is an automatic message.",
-      "buttonTitle": "Book now",
-      "url": "https://example.com/book"
+      "id": "ezreply",
+      "keywords": ["EZReply"],
+      "message": "Here is the EZReply link you asked for. Free and open source, with simple steps.",
+      "buttonTitle": "Get EZReply",
+      "url": "https://github.com/waelkinani/ezreply",
+      "publicReplies": ["Sent. Please check your messages.", "Done. The link is in your inbox."]
     }
   ]
 }
 ```
+
+To add a third rule, copy one of the blocks inside `"rules"` and change `"id"`, `"keywords"`, `"message"`, `"buttonTitle"` and `"url"`. To change the destination, edit only the `"url"` line.
+
+A bare `EZ` does not trigger either of these rules. Matching is by whole words, so `EZStack` will not open the EZReply link, and `EZReply` will not open the EZStack link. If you want a bare `EZ` to send EZStack, add `"EZ"` to that rule's keywords.
