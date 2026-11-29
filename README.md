@@ -45,7 +45,7 @@ Matching is by whole words, and capital letters do not matter. **EZStack** and *
 - [ ] A computer (Windows or Mac) and about 45 minutes
 - [ ] An Instagram account you can switch to Business or Creator
 - [ ] A Facebook Page you manage (free to create if you do not have one)
-- [ ] A second Instagram account for testing (another account you own, or a friend who agrees)
+- [ ] A second account for testing, not your business account (another account you own, or a friend who agrees)
 - [ ] A free GitHub account
 - [ ] For the laptop test: Node.js, from https://nodejs.org (the **LTS** download)
 - [ ] A free Vercel account, which you can make when you go live
