@@ -204,6 +204,16 @@ Stuck? Open the **Troubleshooting** table in [docs/SETUP.md](docs/SETUP.md). It 
 
 [Deploy with Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fwaelkinani%2Fezreply&env=META_APP_SECRET,META_VERIFY_TOKEN,META_PAGE_ACCESS_TOKEN,META_PAGE_ID&envDescription=Values%20from%20your%20Meta%20developer%20app.%20See%20docs%2FSETUP.md&project-name=ezreply)
 
+## Get help from any AI
+
+Stuck, or just want someone to walk you through it? Use [docs/EZREPLY-ASSISTANT.md](docs/EZREPLY-ASSISTANT.md). It is one file that teaches any AI chat (ChatGPT, Claude, Gemini and others) how EZReply works.
+
+1. Download the file, or copy everything in it.
+2. Upload it to your AI chat, or paste it in.
+3. Type: **help me set up EZReply**.
+
+The AI will guide you one step at a time, answer in your language, and help fix problems. It will never ask you to paste a token or secret, and you should never paste one into a chat.
+
 ## Change the link or the words
 
 The two ready-made rules live in `ezreply.config.json`. Open that file to change a link, a message or a keyword, or to add a new rule. The first rule that matches wins, in the order of the file.
