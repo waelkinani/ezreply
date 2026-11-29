@@ -31,7 +31,7 @@ These come from Meta, not from EZReply.
 1. One private message per comment, sent within 7 days (EZReply sends it in seconds).
 2. After that first message, you cannot write again until the person replies. Then you have 24 hours to talk. EZReply does not continue the chat.
 3. Up to 750 messages per hour per account. EZReply stops at 700 and tries again later.
-4. Own accounts only, unless Meta approves your app. A new app starts in a limited mode. It may only work for people who have a role on your app (you, your team, testers). Test with a second account first. If regular followers get nothing, you need Meta App Review. That can take days or weeks. Details are at the end of [docs/SETUP.md](docs/SETUP.md).
+4. Own accounts only, unless Meta approves your app. A new app starts in a limited mode, and in our own live test comments only arrived after the app was published (switched to Live). Test with a second account first. If regular followers get nothing, you need Meta App Review. That can take days or weeks. Details are at the end of [docs/SETUP.md](docs/SETUP.md).
 5. If the person does not follow you, the message lands in their Message Requests.
 6. Meta does not send comment notices for private Instagram accounts, so keep the account public.
 7. TikTok is not supported. See the TikTok section below.
@@ -189,14 +189,18 @@ If this worked, the tool is healthy. Next, put it online and connect Instagram a
 Do these in order. For exact button names, copy-paste boxes and what you should see after each click, follow [docs/SETUP.md](docs/SETUP.md).
 
 1. Make your Instagram a Business or Creator account, and link it to a Facebook Page you manage. Turn on **Allow access to messages**.
-2. Create a free Meta developer app (type **Business**). Add **Messenger**, **Instagram** and **Webhooks**.
-3. Copy your **App Secret**. Invite a second account as **Tester** (you need it because EZReply ignores your own comments).
-4. In the Graph API Explorer, create a long-lived **Page** access token and write down your Page ID.
-5. Click **Deploy with Vercel** below. Fill in the four settings it asks for.
-6. In Vercel, add **Upstash for Redis**, set `EZREPLY_DRY_RUN` to `1`, then click **Redeploy**. Open `/api/health` and confirm it says `"ok":true`.
-7. In Meta **Webhooks**, paste your callback URL and verify token. Subscribe to **comments** (Instagram) and **feed** (Facebook). Connect your Page with `subscribed_apps`.
-8. Comment **EZReply** or **EZStack** from the tester account. In Vercel **Logs** you should see `dry_run`.
-9. Set `EZREPLY_DRY_RUN` to `0`, click **Redeploy**, and comment again. The tester should get a message with the matching button (**Get EZReply** or **Get EZStack**), and the log should show `sent`.
+2. Create a free Meta developer app (type **Business**, use case **Manage messaging & content on Instagram**). Add **Messenger**, **Instagram** and **Webhooks**.
+3. In the app, open **Use cases**, then **Customize**, then **Permissions and features**, and add `instagram_manage_comments` and `instagram_basic`. Without this your Instagram account will not show up in the Graph API Explorer.
+4. Copy your **App Secret**. Get a second account for testing (it must not be your business account).
+5. In the Graph API Explorer, make a user token with the permissions listed in [docs/SETUP.md](docs/SETUP.md). Extend it in the Access Token Debugger, run `me/accounts`, and copy the `access_token` from inside your Page's block. Check that the debugger says **Type: Page** and **Expires: Never**.
+6. Click **Deploy with Vercel** below. Fill in the four settings it asks for. Paste the raw token only, with no quotes or spaces.
+7. In Vercel, add **Upstash for Redis**, set `EZREPLY_DRY_RUN` to `1`, then click **Redeploy**. Open `/api/health` and confirm it says `"ok":true`, `"missing":[]` and `"warnings":[]`.
+8. In Meta **Webhooks**, paste your callback URL and verify token. Subscribe to **comments** (Instagram) and **feed** (Facebook). Connect your Page with `subscribed_apps`.
+9. Publish the app (switch it to **Live**). Meta asks for a privacy policy address. EZReply already serves `/privacy`, `/terms` and `/data-deletion`.
+10. Comment **EZReply** or **EZStack** from the test account. In Vercel **Logs** you should see `dry_run`.
+11. Set `EZREPLY_DRY_RUN` to `0`, click **Redeploy**, and comment again. The test account should get a message with the matching button (**Get EZReply** or **Get EZStack**), a short public reply, and the log should show `sent`.
+
+Stuck? Open the **Troubleshooting** table in [docs/SETUP.md](docs/SETUP.md). It explains each log word and each Meta error code in plain language.
 
 [Deploy with Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fwaelkinani%2Fezreply&env=META_APP_SECRET,META_VERIFY_TOKEN,META_PAGE_ACCESS_TOKEN,META_PAGE_ID&envDescription=Values%20from%20your%20Meta%20developer%20app.%20See%20docs%2FSETUP.md&project-name=ezreply)
 
@@ -235,6 +239,22 @@ To send people to your own site instead, change only the `"url"` line of that ru
 ```
 
 To add a third rule, copy one of the blocks inside `"rules"` and change `"id"`, `"keywords"`, `"message"`, `"buttonTitle"` and `"url"`. After you save the file and push it to GitHub, Vercel updates your site by itself. More options are in [docs/RULES.md](docs/RULES.md).
+
+### The short public reply under the comment
+
+After EZReply sends the private message, it also posts a short public reply under the comment, so the person knows to check their messages. This is built in. The words come from the `"publicReplies"` list in each rule. EZReply picks one line from the list.
+
+1. Open `ezreply.config.json`.
+2. Find `"publicReplies"` inside your rule. Each line in quotes is one possible reply.
+3. Change the words inside the quotes, add another line (put a comma between lines), or delete a line. Keep each line short and friendly.
+4. To turn public replies off for a rule, delete the whole `"publicReplies"` line (and the comma before it if it was the last item).
+5. Save the file and push it to GitHub. Vercel updates your site by itself.
+
+```
+"publicReplies": ["Sent. Please check your messages.", "Done. The link is in your inbox."]
+```
+
+If the private message went out but the public reply fails, the message still counts as sent. The log shows `"publicReply":"failed"`. The usual cause is a missing `pages_manage_engagement` permission (step 14).
 
 ## Privacy
 
